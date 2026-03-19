@@ -3,14 +3,21 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using TMPro;
 
 public class MainManager : MonoBehaviour
 {
+
+    [SerializeField] private TextMeshProUGUI nameText;
+    private int highScore = 0;
+    private string highScoreName = "Player";
+
     public Brick BrickPrefab;
     public int LineCount = 6;
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text HighScore;
     public GameObject GameOverText;
     
     private bool m_Started = false;
@@ -22,6 +29,10 @@ public class MainManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+
+        
+
+
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -55,9 +66,14 @@ public class MainManager : MonoBehaviour
         }
         else if (m_GameOver)
         {
+            //HighScoreResult(0);
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
+            else if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                SceneManager.LoadScene(0);
             }
         }
     }
@@ -72,5 +88,30 @@ public class MainManager : MonoBehaviour
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        GameController.Instance.TrySetHighScore(m_Points);
+
+        HighScore.text = $"Best Score :{GameController.Instance.HighScore} Name : {GameController.Instance.HighScoreName}";
     }
+
+    /*public void HighScoreResult(int point)
+    {
+        if(m_GameOver == true)
+        {
+            HighScore.text = ScoreText.text;
+            HighScore.text = $"Best Score : {m_Points} Name : {GameController.Instance.PlayerName} ";
+        }
+    }*/
+    
+    public void CheckHighScore()
+    {
+        if(m_Points > highScore)
+        {
+            highScore = m_Points;
+            highScoreName = GameController.Instance.PlayerName;
+        }
+        HighScore.text = $"Best Score :{highScore} Name : {highScoreName}";
+    }
+
+
+
 }
